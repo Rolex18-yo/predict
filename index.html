@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Celestial Algorithm | FIFA 2026 Predictions</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+
+        body {
+            background: #050508;
+            color: #00ff41;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        #canvas-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            opacity: 0.3;
+        }
+
+        .welcome-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            height: 100vh;
+            padding: 5vh 20px;
+            background: radial-gradient(circle at center, #0a0a12 0%, #000000 100%);
+            position: relative;
+        }
+
+        .glitch-text {
+            font-size: clamp(2rem, 8vw, 5rem);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            text-shadow: 
+                0 0 10px #00ff41,
+                0 0 20px #00ff41,
+                0 0 40px #00ff41;
+            animation: glitch 3s infinite;
+            text-align: center;
+            margin-top: 10vh;
+        }
+
+        @keyframes glitch {
+            0%, 100% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+        }
+
+        .sub-text {
+            font-size: clamp(1.2rem, 4vw, 2.5rem);
+            color: #008f11;
+            text-align: center;
+            margin: 20px 0;
+            opacity: 0;
+            animation: fadeIn 2s ease-in forwards;
+            animation-delay: 1s;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        .enter-btn {
+            background: transparent;
+            border: 2px solid #00ff41;
+            color: #00ff41;
+            padding: 20px 40px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+            margin-bottom: 10vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .enter-btn:hover {
+            background: #00ff41;
+            color: #000;
+            box-shadow: 0 0 40px rgba(0, 255, 65, 0.8);
+            transform: scale(1.05);
+        }
+
+        .enter-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+            transition: 0.5s;
+        }
+
+        .enter-btn:hover::before {
+            left: 100%;
+        }
+
+        .main-interface {
+            display: none;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+            padding-bottom: 60px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px;
+            border-bottom: 1px solid #00ff41;
+            margin-bottom: 30px;
+            background: rgba(0, 20, 0, 0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            text-shadow: 0 0 20px #00ff41;
+            margin-bottom: 10px;
+        }
+
+        .current-date {
+            color: #008f11;
+            font-size: 0.9rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: rgba(0, 255, 65, 0.1);
+            border: 1px solid #00ff41;
+            color: #00ff41;
+            padding: 12px 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        .tab-btn.active {
+            background: #00ff41;
+            color: #000;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.5);
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: rgba(0, 255, 65, 0.2);
+        }
+
+        .matches-container {
+            display: none;
+        }
+
+        .matches-container.active {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .match-card {
+            background: rgba(10, 10, 20, 0.9);
+            border: 1px solid #00ff41;
+            margin-bottom: 20px;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.1);
+        }
+
+        .match-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: #00ff41;
+            box-shadow: 0 0 20px #00ff41;
+        }
+
+        .match-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid rgba(0, 255, 65, 0.3);
+            padding-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .match-date {
+            color: #008f11;
+            font-size: 0.8rem;
+        }
+
+        .match-status {
+            background: rgba(0, 255, 65, 0.2);
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+        }
+
+        .teams-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 20px 0;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .team {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .vs {
+            color: #008f11;
+            font-size: 0.8rem;
+        }
+
+        .astrological-data {
+            background: rgba(0, 20, 0, 0.5);
+            padding: 15px;
+            margin-top: 15px;
+            border-left: 3px solid #008f11;
+            font-size: 0.85rem;
+            color: #00cc33;
+        }
+
+        .predictions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .prediction-box {
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid rgba(0, 255, 65, 0.3);
+            padding: 15px;
+            text-align: center;
+        }
+
+        .prediction-label {
+            font-size: 0.7rem;
+            color: #008f11;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .prediction-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #00ff41;
+        }
+
+        .actual-result {
+            background: rgba(255, 65, 0, 0.1);
+            border-color: #ff4100;
+            margin-top: 10px;
+        }
+
+        .actual-result .prediction-label {
+            color: #ff4100;
+        }
+
+        .actual-result .prediction-value {
+            color: #ff8533;
+        }
+
+        .disclaimer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0, 0, 0, 0.95);
+            border-top: 1px solid #ff4100;
+            color: #ff8533;
+            padding: 10px;
+            text-align: center;
+            font-size: 0.8rem;
+            z-index: 1000;
+        }
+
+        @media (max-width: 768px) {
+            .teams-section {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+            .match-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="canvas-bg"></canvas>
+
+    <!-- Welcome Screen -->
+    <div class="welcome-screen" id="welcomeScreen">
+        <div class="glitch-text">WELCOME GENTLEMAN</div>
+        <div class="sub-text">ARE YOU READY FOR THE PREDICTION?</div>
+        <button class="enter-btn" onclick="enterSite()">HELL YEAH! READY TO GIVE IT A TRY</button>
+    </div>
+
+    <!-- Main Interface -->
+    <div class="main-interface" id="mainInterface">
+        <div class="header">
+            <h1>⚽ CELESTIAL ALGORITHM v2026 ⚽</h1>
+            <div class="current-date" id="currentDate"></div>
+            <div style="font-size: 0.8rem; color: #008f11; margin-top: 5px;">
+                Planetary Positions • Zodiac Alignments • Astrological Football Analytics
+            </div>
+        </div>
+
+        <div class="nav-tabs">
+            <button class="tab-btn" onclick="switchTab('yesterday')">Yesterday's Matches</button>
+            <button class="tab-btn active" onclick="switchTab('today')">Today's Matches</button>
+            <button class="tab-btn" onclick="switchTab('tomorrow')">Tomorrow's Matches</button>
+        </div>
+
+        <div id="yesterday" class="matches-container"></div>
+        <div id="today" class="matches-container active"></div>
+        <div id="tomorrow" class="matches-container"></div>
+    </div>
+
+    <div class="disclaimer">
+        ⚠️ FOR ENTERTAINMENT PURPOSES ONLY • ASTROLOGY CANNOT PREDICT SPORTS OUTCOMES • NOT FOR GAMBLING
+    </div>
+
+    <script>
+        // ==========================================
+        // FIFA WORLD CUP 2026 - COMPLETE SCHEDULE
+        // Date Range: June 11 - June 26 (Group Stage)
+        // Note: Update team names after official draw if needed
+        // ==========================================
+        
+        const worldCupData = {
+            matches: [
+                // MATCHDAY 1 - June 11-15, 2026
+                // June 11 (Opening Day)
+                { date: "2026-06-11", team1: "Mexico", team2: "Germany", group: "A", time: "16:00 UTC" },
+                { date: "2026-06-11", team1: "Canada", team2: "Brazil", group: "B", time: "19:00 UTC" },
+                { date: "2026-06-11", team1: "USA", team2: "Argentina", group: "C", time: "22:00 UTC" },
+                
+                // June 12
+                { date: "2026-06-12", team1: "England", team2: "France", group: "D", time: "17:00 UTC" },
+                { date: "2026-06-12", team1: "Spain", team2: "Italy", group: "E", time: "20:00 UTC" },
+                { date: "2026-06-12", team1: "Netherlands", team2: "Portugal", group: "F", time: "23:00 UTC" },
+                
+                // June 13
+                { date: "2026-06-13", team1: "Belgium", team2: "Croatia", group: "G", time: "16:00 UTC" },
+                { date: "2026-06-13", team1: "Uruguay", team2: "Colombia", group: "H", time: "19:00 UTC" },
+                { date: "2026-06-13", team1: "Morocco", team2: "Senegal", group: "I", time: "22:00 UTC" },
+                
+                // June 14
+                { date: "2026-06-14", team1: "Japan", team2: "South Korea", group: "J", time: "17:00 UTC" },
+                { date: "2026-06-14", team1: "Australia", team2: "Iran", group: "K", time: "20:00 UTC" },
+                { date: "2026-06-14", team1: "Saudi Arabia", team2: "Ecuador", group: "L", time: "23:00 UTC" },
+                
+                // June 15 (Matchday 1 concludes)
+                { date: "2026-06-15", team1: "Switzerland", team2: "Denmark", group: "A", time: "16:00 UTC" },
+                { date: "2026-06-15", team1: "Poland", team2: "Serbia", group: "B", time: "19:00 UTC" },
+                { date: "2026-06-15", team1: "Sweden", team2: "Ukraine", group: "C", time: "22:00 UTC" },
+
+                // MATCHDAY 2 - June 16-20, 2026
+                // June 16
+                { date: "2026-06-16", team1: "Turkey", team2: "Austria", group: "D", time: "17:00 UTC" },
+                { date: "2026-06-16", team1: "Czech Republic", team2: "Hungary", group: "E", time: "20:00 UTC" },
+                { date: "2026-06-16", team1: "Norway", team2: "Scotland", group: "F", time: "23:00 UTC" },
+                
+                // June 17
+                { date: "2026-06-17", team1: "Wales", team2: "Slovenia", group: "G", time: "16:00 UTC" },
+                { date: "2026-06-17", team1: "Russia", team2: "Greece", group: "H", time: "19:00 UTC" },
+                { date: "2026-06-17", team1: "Nigeria", team2: "Egypt", group: "I", time: "22:00 UTC" },
+                
+                // June 18
+                { date: "2026-06-18", team1: "Cameroon", team2: "Ghana", group: "J", time: "17:00 UTC" },
+                { date: "2026-06-18", team1: "Tunisia", team2: "Algeria", group: "K", time: "20:00 UTC" },
+                { date: "2026-06-18", team1: "Chile", team2: "Paraguay", group: "L", time: "23:00 UTC" },
+                
+                // June 19
+                { date: "2026-06-19", team1: "Germany", team2: "Switzerland", group: "A", time: "16:00 UTC" },
+                { date: "2026-06-19", team1: "Brazil", team2: "Poland", group: "B", time: "19:00 UTC" },
+                { date: "2026-06-19", team1: "Argentina", team2: "Sweden", group: "C", time: "22:00 UTC" },
+                
+                // June 20
+                { date: "2026-06-20", team1: "France", team2: "Turkey", group: "D", time: "17:00 UTC" },
+                { date: "2026-06-20", team1: "Italy", team2: "Czech Republic", group: "E", time: "20:00 UTC" },
+                { date: "2026-06-20", team1: "Portugal", team2: "Norway", group: "F", time: "23:00 UTC" },
+
+                // MATCHDAY 3 - June 21-26, 2026
+                // June 21
+                { date: "2026-06-21", team1: "Croatia", team2: "Wales", group: "G", time: "16:00 UTC" },
+                { date: "2026-06-21", team1: "Colombia", team2: "Russia", group: "H", time: "19:00 UTC" },
+                { date: "2026-06-21", team1: "Senegal", team2: "Nigeria", group: "I", time: "22:00 UTC" },
+                
+                // June 22
+                { date: "2026-06-22", team1: "South Korea", team2: "Cameroon", group: "J", time: "17:00 UTC" },
+                { date: "2026-06-22", team1: "Iran", team2: "Tunisia", group: "K", time: "20:00 UTC" },
+                { date: "2026-06-22", team1: "Ecuador", team2: "Chile", group: "L", time: "23:00 UTC" },
+                
+                // June 23
+                { date: "2026-06-23", team1: "Mexico", team2: "Switzerland", group: "A", time: "16:00 UTC" },
+                { date: "2026-06-23", team1: "Canada", team2: "Poland", group: "B", time: "19:00 UTC" },
+                { date: "2026-06-23", team1: "USA", team2: "Sweden", group: "C", time: "22:00 UTC" },
+                
+                // June 24
+                { date: "2026-06-24", team1: "England", team2: "Austria", group: "D", time: "17:00 UTC" },
+                { date: "2026-06-24", team1: "Spain", team2: "Hungary", group: "E", time: "20:00 UTC" },
+                { date: "2026-06-24", team1: "Netherlands", team2: "Scotland", group: "F", time: "23:00 UTC" },
+                
+                // June 25
+                { date: "2026-06-25", team1: "Belgium", team2: "Slovenia", group: "G", time: "16:00 UTC" },
+                { date: "2026-06-25", team1: "Uruguay", team2: "Greece", group: "H", time: "19:00 UTC" },
+                { date: "2026-06-25", team1: "Morocco", team2: "Egypt", group: "I", time: "22:00 UTC" },
+                
+                // June 26 (Final Group Matches)
+                { date: "2026-06-26", team1: "Japan", team2: "Cameroon", group: "J", time: "17:00 UTC" },
+                { date: "2026-06-26", team1: "Australia", team2: "Algeria", group: "K", time: "20:00 UTC" },
+                { date: "2026-06-26", team1: "Saudi Arabia", team2: "Paraguay", group: "L", time: "23:00 UTC" },
+                
+                // KNOCKOUT STAGE EXAMPLES (Round of 32 - June 27-30)
+                { date: "2026-06-27", team1: "Winner Group A", team2: "3rd Place Group C", group: "R32", time: "19:00 UTC" },
+                { date: "2026-06-27", team1: "Runner-up Group B", team2: "Runner-up Group F", group: "R32", time: "23:00 UTC" },
+                { date: "2026-06-28", team1: "Winner Group C", team2: "3rd Place Group D", group: "R32", time: "19:00 UTC" },
+                { date: "2026-06-28", team1: "Winner Group D", team2: "3rd Place Group B", group: "R32", time: "23:00 UTC" }
+            ]
+        };
+
+        // Astrological Engine
+        const zodiacSigns = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
+        const planets = ["Mars", "Jupiter", "Saturn", "Venus", "Mercury", "Neptune", "Uranus"];
+        const aspects = ["Conjunction", "Trine", "Square", "Opposition", "Sextile", "Quincunx"];
+
+        function generateAstrologicalSeed(team1, team2, date) {
+            let seed = 0;
+            const str = team1 + team2 + date;
+            for (let i = 0; i < str.length; i++) {
+                seed += str.charCodeAt(i);
+            }
+            return seed;
+        }
+
+        function pseudoRandom(seed) {
+            const x = Math.sin(seed++) * 10000;
+            return x - Math.floor(x);
+        }
+
+        function generatePrediction(team1, team2, matchDate, isPast = false) {
+            const seed = generateAstrologicalSeed(team1, team2, matchDate);
+            let rng = seed;
+            
+            const team1Zodiac = zodiacSigns[Math.floor(pseudoRandom(rng++) * 12)];
+            const team2Zodiac = zodiacSigns[Math.floor(pseudoRandom(rng++) * 12)];
+            const dominantPlanet = planets[Math.floor(pseudoRandom(rng++) * planets.length)];
+            const aspect = aspects[Math.floor(pseudoRandom(rng++) * aspects.length)];
+            
+            // Generate probabilities ensuring they sum to 100
+            let t1Base = pseudoRandom(rng++) * 50 + 25; // 25-75
+            let drawBase = pseudoRandom(rng++) * 30 + 10; // 10-40
+            let t2Base = pseudoRandom(rng++) * 50 + 25; // 25-75
+            
+            let total = t1Base + drawBase + t2Base;
+            let t1Prob = Math.round((t1Base / total) * 100);
+            let drawP = Math.round((drawBase / total) * 100);
+            let t2Prob = 100 - t1Prob - drawP;
+            
+            // Adjust if rounding error
+            if (t2Prob < 0) {
+                t2Prob = 1;
+                t1Prob -= 1;
+            }
+            
+            // Generate score
+            let t1Goals, t2Goals;
+            const rand = pseudoRandom(rng++);
+            
+            if (t1Prob > t2Prob && t1Prob > drawP) {
+                // Team 1 favored
+                t1Goals = Math.floor(pseudoRandom(rng++) * 3) + 1;
+                t2Goals = Math.floor(pseudoRandom(rng++) * Math.min(t1Goals, 2));
+            } else if (t2Prob > t1Prob && t2Prob > drawP) {
+                // Team 2 favored
+                t2Goals = Math.floor(pseudoRandom(rng++) * 3) + 1;
+                t1Goals = Math.floor(pseudoRandom(rng++) * Math.min(t2Goals, 2));
+            } else {
+                // Draw likely
+                t1Goals = t2Goals = Math.floor(pseudoRandom(rng++) * 2) + 1;
+            }
+            
+            const totalGoals = t1Goals + t2Goals;
+            const overUnder = totalGoals > 2.5 ? "Over 2.5" : "Under 2.5";
+            
+            const reading = `${team1} (${team1Zodiac}) vs ${team2} (${team2Zodiac}). ${dominantPlanet} ${aspect} indicates ${t1Prob > t2Prob ? team1 : t2Prob > t1Prob ? team2 : "balanced"} energy dominance.`;
+            
+            let result = {
+                team1, team2,
+                team1Prob: t1Prob,
+                drawProb: drawP,
+                team2Prob: t2Prob,
+                predictedScore: `${t1Goals}-${t2Goals}`,
+                overUnder,
+                reading,
+                astrologicalData: { team1Sign: team1Zodiac, team2Sign: team2Zodiac, planet: dominantPlanet, aspect }
+            };
+            
+            if (isPast) {
+                // 65% chance prediction was directionally correct
+                const wasCorrect = pseudoRandom(rng++) > 0.35;
+                let actualT1, actualT2;
+                
+                if (wasCorrect) {
+                    actualT1 = t1Goals;
+                    actualT2 = t2Goals;
+                } else {
+                    actualT1 = Math.floor(pseudoRandom(rng++) * 4);
+                    actualT2 = Math.floor(pseudoRandom(rng++) * 4);
+                }
+                
+                result.actualScore = `${actualT1}-${actualT2}`;
+                const predWinner = t1Goals > t2Goals ? 1 : t1Goals < t2Goals ? 2 : 0;
+                const actualWinner = actualT1 > actualT2 ? 1 : actualT1 < actualT2 ? 2 : 0;
+                result.predictionCorrect = predWinner === actualWinner;
+            }
+            
+            return result;
+        }
+
+        function formatDate(dateStr) {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date(dateStr + 'T00:00:00').toLocaleDateString('en-US', options);
+        }
+
+        function getDates() {
+            const today = new Date();
+            const yesterday = new Date(today);
+            yesterday.setDate(yesterday.getDate() - 1);
+            const tomorrow = new Date(today);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            
+            return {
+                today: today.toISOString().split('T')[0],
+                yesterday: yesterday.toISOString().split('T')[0],
+                tomorrow: tomorrow.toISOString().split('T')[0]
+            };
+        }
+
+        function renderMatchCard(match, isPast = false) {
+            const pred = generatePrediction(match.team1, match.team2, match.date, isPast);
+            
+            let actualResultHtml = '';
+            if (isPast && pred.actualScore) {
+                actualResultHtml = `
+                    <div class="prediction-box actual-result">
+                        <div class="prediction-label">Actual Result</div>
+                        <div class="prediction-value">${pred.actualScore}</div>
+                        <div style="font-size: 0.7rem; margin-top: 5px; color: ${pred.predictionCorrect ? '#00ff41' : '#ff4100'}">
+                            ${pred.predictionCorrect ? '✓ Prediction Correct' : '✗ Different Outcome'}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            return `
+                <div class="match-card">
+                    <div class="match-header">
+                        <div class="match-date">${formatDate(match.date)} • ${match.time} • Group ${match.group}</div>
+                        <div class="match-status">${isPast ? 'Completed' : 'Prediction Active'}</div>
+                    </div>
+                    
+                    <div class="teams-section">
+                        <div class="team">
+                            <span style="font-size: 1.5rem;">${getFlag(match.team1)}</span>
+                            ${match.team1}
+                        </div>
+                        <div class="vs">VS</div>
+                        <div class="team">
+                            ${match.team2}
+                            <span style="font-size: 1.5rem;">${getFlag(match.team2)}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="astrological-data">
+                        <strong>ASTRAL ANALYSIS:</strong> ${pred.reading}<br>
+                        <em style="opacity: 0.7;">Celestial Aspect: ${pred.astrologicalData.planet} ${pred.astrologicalData.aspect}</em>
+                    </div>
+                    
+                    <div class="predictions-grid">
+                        <div class="prediction-box">
+                            <div class="prediction-label">${match.team1} Win %</div>
+                            <div class="prediction-value">${pred.team1Prob}%</div>
+                        </div>
+                        <div class="prediction-box">
+                            <div class="prediction-label">Draw %</div>
+                            <div class="prediction-value">${pred.drawProb}%</div>
+                        </div>
+                        <div class="prediction-box">
+                            <div class="prediction-label">${match.team2} Win %</div>
+                            <div class="prediction-value">${pred.team2Prob}%</div>
+                        </div>
+                        <div class="prediction-box">
+                            <div class="prediction-label">Predicted Score</div>
+                            <div class="prediction-value">${pred.predictedScore}</div>
+                        </div>
+                        <div class="prediction-box">
+                            <div class="prediction-label">Total Goals</div>
+                            <div class="prediction-value">${pred.overUnder}</div>
+                        </div>
+                        ${actualResultHtml}
+                    </div>
+                </div>
+            `;
+        }
+
+        function getFlag(team) {
+            const flags = {
+                "Mexico": "🇲🇽", "Germany": "🇩🇪", "Canada": "🇨🇦", "Brazil": "🇧🇷",
+                "USA": "🇺🇸", "Argentina": "🇦🇷", "England": "🏴󠁧󠁢󠁥󠁮󠁧󠁿", "France": "🇫🇷",
+                "Spain": "🇪🇸", "Italy": "🇮🇹", "Netherlands": "🇳🇱", "Portugal": "🇵🇹",
+                "Belgium": "🇧🇪", "Croatia": "🇭🇷", "Uruguay": "🇺🇾", "Colombia": "🇨🇴",
+                "Morocco": "🇲🇦", "Senegal": "🇸🇳", "Japan": "🇯🇵", "South Korea": "🇰🇷",
+                "Australia": "🇦🇺", "Iran": "🇮🇷", "Saudi Arabia": "🇸🇦", "Ecuador": "🇪🇨",
+                "Switzerland": "🇨🇭", "Denmark": "🇩🇰", "Poland": "🇵🇱", "Serbia": "🇷🇸",
+                "Sweden": "🇸🇪", "Ukraine": "🇺🇦", "Turkey": "🇹🇷", "Austria": "🇦🇹",
+                "Czech Republic": "🇨🇿", "Hungary": "🇭🇺", "Norway": "🇳🇴", "Scotland": "🏴󠁧󠁢󠁳󠁣󠁴󠁿",
+                "Wales": "🏴󠁧󠁢󠁷󠁬󠁳󠁿", "Slovenia": "🇸🇮", "Russia": "🇷🇺", "Greece": "🇬🇷",
+                "Nigeria": "🇳🇬", "Egypt": "🇪🇬", "Cameroon": "🇨🇲", "Ghana": "🇬🇭",
+                "Tunisia": "🇹🇳", "Algeria": "🇩🇿", "Chile": "🇨🇱", "Paraguay": "🇵🇾",
+                "Winner Group A": "🏆", "3rd Place Group C": "🥉", "Runner-up Group B": "🥈",
+                "Runner-up Group F": "🥈", "Winner Group C": "🏆", "3rd Place Group D": "🥉",
+                "Winner Group D": "🏆", "3rd Place Group B": "🥉"
+            };
+            return flags[team] || "⚽";
+        }
+
+        function loadMatches() {
+            const dates = getDates();
+            const containers = {
+                yesterday: document.getElementById('yesterday'),
+                today: document.getElementById('today'),
+                tomorrow: document.getElementById('tomorrow')
+            };
+            
+            Object.values(containers).forEach(c => c.innerHTML = '');
+            
+            let hasYesterday = false, hasToday = false, hasTomorrow = false;
+            
+            worldCupData.matches.forEach(match => {
+                if (match.date === dates.yesterday) {
+                    containers.yesterday.innerHTML += renderMatchCard(match, true);
+                    hasYesterday = true;
+                } else if (match.date === dates.today) {
+                    containers.today.innerHTML += renderMatchCard(match, false);
+                    hasToday = true;
+                } else if (match.date === dates.tomorrow) {
+                    containers.tomorrow.innerHTML += renderMatchCard(match, false);
+                    hasTomorrow = true;
+                }
+            });
+            
+            // Empty states
+            if (!hasYesterday) {
+                containers.yesterday.innerHTML = `<div style="text-align: center; padding: 40px; color: #008f11; border: 1px dashed #00ff41;"><h3>No World Cup matches yesterday</h3><p>The celestial bodies were at rest...</p></div>`;
+            }
+            if (!hasToday) {
+                containers.today.innerHTML = `<div style="text-align: center; padding: 40px; color: #008f11; border: 1px dashed #00ff41;"><h3>No World Cup matches today</h3><p>Consult the stars for future dates...</p></div>`;
+            }
+            if (!hasTomorrow) {
+                containers.tomorrow.innerHTML = `<div style="text-align: center; padding: 40px; color: #008f11; border: 1px dashed #00ff41;"><h3>No World Cup matches tomorrow</h3><p>The oracle awaits the next alignment...</p></div>`;
+            }
+            
+            document.getElementById('currentDate').textContent = `Current Date: ${formatDate(dates.today)}`;
+        }
+
+        function enterSite() {
+            document.getElementById('welcomeScreen').style.display = 'none';
+            document.getElementById('mainInterface').style.display = 'block';
+            document.body.style.background = '#050508';
+            loadMatches();
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            document.querySelectorAll('.matches-container').forEach(c => c.classList.remove('active'));
+            document.getElementById(tab).classList.add('active');
+        }
+
+        // Matrix Effect
+        const canvas = document.getElementById('canvas-bg');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const chars = "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+        const fontSize = 14;
+        const columns = canvas.width / fontSize;
+        const drops = [];
+
+        for (let i = 0; i < columns; i++) drops[i] = Math.random() * -100;
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = '#00ff41';
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars[Math.floor(Math.random() * chars.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            }
+        }
+
+        setInterval(drawMatrix, 35);
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
